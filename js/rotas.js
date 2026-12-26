@@ -380,7 +380,7 @@
         <p class="nota" id="r-pace-nota">${pace.nota}</p>
         <details class="r-mais"><summary>Tempo em cada km</summary><table class="r-tabela"><thead><tr><th scope="col">km</th><th scope="col">pace</th><th scope="col">no relógio</th></tr></thead><tbody id="r-parciais">${pace.parciais}</tbody></table>
           <p class="nota">O pace muda para o esforço ser parecido: mais lento onde sobe, na sua meta onde é plano.</p></details></div>
-      ${r.temAltitude === false ? '<p class="nota">O arquivo não traz a altitude, e o caminho sai das ruas que eu conheço.</p>' : `<div class="r-relevo"><p>${relevo(r)}</p><div id="r-perfil"></div></div>`}
+      ${r.temAltitude === false ? '<p class="nota">O arquivo não traz a altitude, e o caminho sai das ruas que o site tem.</p>' : `<div class="r-relevo"><p>${relevo(r)}</p><div id="r-perfil"></div></div>`}
       ${r.passos ? `<div class="r-sair"><a class="botao" id="r-google" target="_blank" rel="noopener" href="https://www.google.com/maps">Abrir no Google Maps</a><div id="r-trechos" class="r-linha" hidden></div>
         <div class="r-linha"><button type="button" class="botao limpar" data-acao="gpx">Baixar GPX</button>${/^http/.test(location.protocol) ? '<button type="button" class="botao limpar" data-acao="link">Copiar link</button>' : ''}</div>
         <p class="nota" id="r-google-nota"></p>
@@ -396,6 +396,7 @@
         ${r.pracas.length ? `<p><b>${plural(r.pracas.length, 'praça ou parque', 'praças e parques')}:</b> ${ps.slice(0, 14).map(p => esc(p.nome)).join(', ')}${ps.length > 14 ? ` e mais ${ps.length - 14}` : ''}${semNome ? `${ps.length ? ' e ' : ''}${plural(semNome, 'área verde sem nome', 'áreas verdes sem nome')}` : ''}.</p>` : ''}
         <p class="r-legenda"><span><i style="background:#1c7c43"></i>árvore</span><span><i style="background:#f39c18"></i>frutífera</span><span><i class="praca"></i>praça no caminho</span></p>
         ${r.ruas && r.ruas.length ? `<details class="r-mais"><summary>Rua por rua</summary><ol>${r.ruas.map(q => `<li>${esc(q.nome)} <small>${q.m < 1000 ? num(Math.round(q.m / 10) * 10) + ' m' : num(q.m / 1000, 1) + ' km'}</small></li>`).join('')}</ol></details>` : ''}</div>
+      ${r.arvores.length ? '<div class="r-pins"><button type="button" class="botao limpar" data-acao="pins">Exportar pins das árvores</button><p class="nota">Procure uma espécie, marque as árvores que quer visitar e leve o ponto de cada uma para o Google Maps.</p></div>' : ''}
       <p class="nota">Distância, tempo e subida são estimativas. O mapa não sabe como estão a calçada, a iluminação e o movimento: confira antes de ir.</p>`;
   }
 
@@ -540,6 +541,7 @@
       case 'voltar': E.opcoes = []; E.tela = 'pedido'; E.nome = ''; pintar(); desenhar(); gravar(); break;
       case 'desfazer': E.pontos.pop(); calcular(); break;
       case 'limpar': E.pontos = []; calcular(); break;
+      case 'pins': S.exportarPins({ itens: S.itensPins(r.arvores), tipos: S.TIPOS_PINS, nome: E.nome || `Árvores do caminho, ${num(r.km, 1)} km`, arquivo: 'arvores-do-caminho' }); break;
       case 'gpx': baixarGpx(r); break;
       case 'link': copiarLink(r); break;
       case 'ajustar': E.nome = ''; location.hash = endereco(r); break;

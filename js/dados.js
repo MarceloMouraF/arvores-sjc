@@ -102,6 +102,13 @@ window.SJC = {};
       fotos: !foto0 ? [] : saiu ? [foto0] : B.padroes[A.fp[i]].map(d => foto0 + d), laudos: saiu ? [] : B.laudos[cod] || [] };
   };
 
+  /** Árvores no formato da janela de exportar pins. O número é o da plaquinha com QR Code. */
+  S.itensPins = l => l.map(i => {
+    const e = especies[C.e[i]], h = C.h[i] === null ? '' : `${S.num(C.h[i] / 10, 1)} m de altura`, b = bairros[bairro[i]];
+    return { id: i, nome: e.nome, lon: lon[i], lat: lat[i], selo: `<i${e.fruta ? ' class="fruta"' : ''}></i>`, tipos: [...Object.entries(S.tipos), ['nativas', S.origens.nativas]].filter(([, t]) => t[1](e)).map(([k]) => k),
+      sub: [`Árvore ${id[i]}`, h, b && b.nome].filter(Boolean).join(', '), desc: [e.indefinida ? '' : e.cient, `árvore ${id[i]}`, h].filter(Boolean).join(', ') + (i < n ? `. Ficha: https://arvores.sjc.sp.gov.br/${String(id[i]).padStart(8, '0')}` : '. Sem ficha hoje no portal.') };
+  });
+  S.TIPOS_PINS = [['frutiferas', 'Frutíferas'], ['ipes', 'Ipês'], ['palmeiras', 'Palmeiras'], ['outras', 'Outras'], ['nativas', 'Nativas do Brasil']];
   S.tipos = { frutiferas: ['Frutíferas', e => e.fruta], ipes: ['Ipês', e => e.ipe], palmeiras: ['Palmeiras', e => e.palmeira],
     outras: ['Outras', e => !e.fruta && !e.ipe && !e.palmeira] };
   S.botoes = g => Object.entries(g).map(([k, t]) => `<button type="button" data-grupo="${k}" aria-pressed="false">${t[0]}</button>`).join('');

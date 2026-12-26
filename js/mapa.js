@@ -291,6 +291,14 @@
     $('tela-especies').innerHTML = S.barras(topo.map(([e, q]) => [S.especies[e], q]));
   }
 
+  /** As já marcadas e as árvores da tela com os filtros de agora. São muitas de longe: vão as mais perto do centro. */
+  $('m-pins').addEventListener('click', () => {
+    if (!pronto) return;
+    const b = mapa.getBounds(), m = mapa.getCenter(), passa = S.passa(filtro), c = S.col, CABEM = 3000;
+    const l = S.comLugar.filter(i => b.contains([c.lon[i], c.lat[i]]) && passa(i)), longe = i => (c.lon[i] - m.lng) ** 2 * .85 + (c.lat[i] - m.lat) ** 2;
+    S.exportarPins({ itens: S.itensPins([...new Set([...S.pins, ...l.sort((p, q) => longe(p) - longe(q)).slice(0, CABEM)])]), tipos: S.TIPOS_PINS, nome: 'Árvores de São José dos Campos', arquivo: 'arvores-sjc',
+      aviso: l.length > CABEM ? `Esta tela tem ${S.num(l.length)} árvores. Aqui estão as ${S.num(CABEM)} mais perto do centro do mapa: aproxime ou use os filtros para chegar às outras.` : '' });
+  });
   const mudar = f => { Object.assign(filtro, f); gravarUrl(); aplicar(); };
   function gravarUrl() {
     const p = new URLSearchParams();
