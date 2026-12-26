@@ -1,0 +1,65 @@
+# Atualiza as árvores do site com o que está no portal da prefeitura.
+# O código está no ramo "rotina" (02_coleta/atualizar.py), e o site, no ramo "main".
+name: Atualizar as árvores
+on:
+  schedule:
+    - cron: '17 6 * * 1'        # segunda-feira, 3h17 em Brasília
+  workflow_dispatch:            # botão "Run workflow", na aba Actions
+    inputs:
+      aceitar:
+        description: Publicar mesmo se uma trava reclamar
+        type: boolean
+        default: false
+  push:                         # quando este arquivo muda: um teste curto, com 2.400 códigos
+    branches: [main]
+    paths: ['.github/workflows/arvores.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: arvores
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      TZ: America/Sao_Paulo
+      OPCOES: ${{ github.event_name == 'push' && '--amostra 2400' || inputs.aceitar && '--aceitar' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: rotina }
+      - uses: actions/checkout@v7
+        with: { ref: main, path: 03_site }
+      - name: Testar o código
+        run: python3 -m unittest discover -s 02_coleta/testes -p 'test_*.py'
+      - name: Consultar o portal
+        run: python3 02_coleta/atualizar.py --resumo "$RUNNER_TEMP/resumo.txt" $OPCOES
+      - name: Resumo
+        if: always()
+        run: '[ -f "$RUNNER_TEMP/resumo.txt" ] && cat "$RUNNER_TEMP/resumo.txt" >> "$GITHUB_STEP_SUMMARY" || true'
+      - name: Conferir o arquivo do site
+        run: |
+          node 02_coleta/escolher_rotas.mjs textos
+          node 02_coleta/testes/rotas.mjs contas
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pasta in 03_site .; do
+            git -C "$pasta" config user.name 'github-actions[bot]'
+            git -C "$pasta" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git -C "$pasta" add -A
+            git -C "$pasta" commit -q -F "$RUNNER_TEMP/resumo.txt" || echo "nada mudou em $pasta"
+          done
+          git -C 03_site pull -q --rebase origin main && git -C 03_site push -q origin HEAD:main
+          git pull -q --rebase origin rotina && git push -q origin HEAD:rotina
+          # Um envio feito pela rotina não publica o site sozinho: é preciso pedir.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Ver se chegou ao site
+        run: |
+          aqui=$(sha256sum < 03_site/dados/arvores.js)
+          for i in $(seq 40); do
+            [ "$(curl -s "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/dados/arvores.js?v=$GITHUB_RUN_ID-$i" | sha256sum)" = "$aqui" ] && echo "no ar" && exit 0
+            sleep 15
+          done
+          echo "::error::o site não mudou em 10 minutos"; exit 1

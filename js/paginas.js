@@ -61,17 +61,16 @@
     $('historico-corpo').hidden = false;
 
     const c = [['junho de 2024', M.de2024, 'Primeira coleta.'], ['abril de 2025', M.antigas, `Inclui as ${S.num(M.de2024)} de 2024, que não foram consultadas de novo nessa vez.`],
-      [agora, S.n, m.completa ? 'Todos os códigos foram consultados de novo.' : 'Fichas encontradas até agora. A coleta está em andamento.']];
+      [agora, S.n, m.semanal ? 'Atualizada toda semana. Em um mês, todos os códigos são consultados de novo.' : m.completa ? 'Todos os códigos foram consultados de novo.' : 'Fichas encontradas até agora. A coleta está em andamento.']];
     const maior = Math.max(...c.map(x => x[1]));
     $('consultas').innerHTML = c.map(([q, v, t], j) => `<li class="${j === 2 ? 'agora' : ''}"><b style="font-size:19px">${maiuscula(q)}</b><span><i style="width:${(v / maior * 76).toFixed(1)}%"></i><b>${S.num(v)}</b></span><small>${t}</small></li>`).join('');
 
     // Sem contar as possíveis trocas de QR Code, que têm linha própria.
     const grupo = [0, 0];
-    let curtos = 0;
-    M.col.id.forEach((_, j) => { if (M.col.c[j]) return; grupo[M.col.q[j]]++; if (M.col.a[j] !== +m.rodada.replace('-', '')) curtos++; });
+    M.col.id.forEach((_, j) => { if (!M.col.c[j]) grupo[M.col.q[j]]++; });
     const linha = (nome, q, detalhe, url) => `<li><span>${nome}</span><b>${S.num(q)}</b><small>${detalhe}</small>${url && q ? `<a href="${url}">Ver no mapa</a>` : ''}</li>`;
     $('sem-ficha').innerHTML = ['junho de 2024', 'abril de 2025'].map((d, j) => linha(`Entre ${d} e ${agora}`, grupo[j], `${parte(grupo[j], M.confQ[j])} das ${S.num(M.confQ[j])} fichas desse grupo${M.pendente ? ' já conferidas' : ''}`)).join('')
-      + linha('Desse total, com período mais curto', curtos, 'O código já é de outra árvore, e a data da vistoria dela aparece na ficha', '')
+      + linha('Desse total, com período mais curto', M.curtos, 'O código já é de outra árvore, e a data da vistoria dela aparece na ficha', '')
       + linha('Possível troca de QR Code', M.troca, 'A ficha antiga sumiu, mas há uma nova da mesma espécie no mesmo lugar', '#/mapa?situacao=trocas')
       + `<li><a href="#/mapa?situacao=sairam">Ver no mapa as ${S.num(M.saiu)} sem ficha</a></li>`;
 
@@ -84,5 +83,7 @@
   else $('historico-estado').textContent = 'A comparação com as coletas anteriores ainda não foi publicada.';
 
   // ---------------------------------------------------------------- textos
-  $('sobre-coleta').textContent = `Esta versão foi gerada em ${S.dataBR(m.gerado)}, com ${S.num(S.n)} fichas` + (m.completa ? '.' : ', e a coleta ainda está em andamento.');
+  $('sobre-coleta').textContent = m.semanal
+    ? `Os dados são atualizados toda semana. As árvores novas entram na atualização seguinte, e cada ficha é conferida de novo uma vez por mês. A última atualização foi em ${S.dataBR(m.gerado)}, com ${S.num(S.n)} fichas.`
+    : `Esta versão foi gerada em ${S.dataBR(m.gerado)}, com ${S.num(S.n)} fichas` + (m.completa ? '.' : ', e a coleta ainda está em andamento.');
 })(window.SJC);

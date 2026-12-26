@@ -11,7 +11,7 @@ Projeto independente, sem vínculo com a prefeitura.
 ## Fontes
 
 - **Árvores, fotos e laudos:** [Cadastro de Árvores](https://arvores.sjc.sp.gov.br/) da Prefeitura de
-  São José dos Campos, consultado em dezembro de 2026. As fotos não estão neste repositório: o site as
+  São José dos Campos, consultado toda semana. As fotos não estão neste repositório: o site as
   abre direto do portal.
 - **Bairros e regiões:** Prefeitura de São José dos Campos.
 - **Ruas, praças e mapa de fundo:** © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright)
@@ -21,6 +21,13 @@ Projeto independente, sem vínculo com a prefeitura.
   fornecido pela União Europeia e pela ESA.
 - **Origem das espécies:** [Flora e Funga do Brasil](https://floradobrasil.jbrj.gov.br/), Jardim Botânico
   do Rio de Janeiro.
+
+## Atualização
+
+Toda segunda-feira de madrugada, uma [rotina do GitHub](.github/workflows/arvores.yml) consulta o portal,
+devagar, e refaz `dados/arvores.js`. As árvores novas entram na semana seguinte, e cada ficha é conferida
+uma vez por mês. Se o portal falhar ou os números mudarem demais, o site fica como estava. O código e os
+dados da rotina estão no ramo [`rotina`](../../tree/rotina).
 
 ## Como funciona
 
