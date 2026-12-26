@@ -1,0 +1,13 @@
+# Este repositório é só da rotina semanal: o código e o que ela guarda. O resto da pasta fica no computador.
+/*
+!/.gitignore
+!/.gitattributes
+!/02_coleta/
+!/01_dados/
+/01_dados/*
+!/01_dados/rotina/
+!/01_dados/tratado/
+/01_dados/tratado/*
+!/01_dados/tratado/base_2025.csv
+/01_dados/rotina/tmp/
+__pycache__/

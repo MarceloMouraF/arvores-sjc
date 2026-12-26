@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <title>&#193;rvore n&#227;o encontrada - Árvores</title>
+    <link href="/Content/css?v=sW9drTrIO9PzNCUHNgbx_5P-RRtgkpvLaLXUb-dDkmc1" rel="stylesheet"/>
+
+    <script src="/bundles/modernizr?v=wBEWDufH_8Md-Pbioxomt90vm6tJN2Pyy9u9zHtWsPo1"></script>
+
+    <style>
+        body, html {
+            height: 100%;
+        }
+
+        /*.container {
+            max-width: 960px !important;
+        }*/
+    </style>
+
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MYBLM1QVH5"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-MYBLM1QVH5');
+    </script>
+
+
+</head>
+<body>
+
+
+    
+    
+    <header id="cabecalho_mobile" class="cabecalho-bg">
+        <div class="container cabecalho">
+            <a href="//www.sjc.sp.gov.br">
+                <img class="img-responsive img-cabecalho" src="/imgs/logo.png" alt="Brasão" />
+            </a>
+        </div>
+    </header>
+    
+    <div id="div_iframe_cabecalho" style="width:100%;">
+        <iframe id="iframe_cabecalho" width="100%" height="175" scrolling="no" frameborder="0" src="//servicos.sjc.sp.gov.br/cabecalho/index.htm"></iframe>
+    </div>
+    
+
+
+    
+    <div class="acessibilidade_geral">
+    <div class="acessibilidade_ferramentas">
+        <div class="acessibilidade">
+
+            <div class="acessibilidade_imprimir">
+                <a href="javascript:void(0);" onclick="acessibImprimir()">
+                    <div class="acessibilidade_svg">
+                        <img src="/imgs/ac_imprimir.svg" class="hover-img" alt="Imprimir" title="Imprimir" />
+                    </div>
+                    <div class="acessibilidade_texto">
+                        Imprimir
+                    </div>
+                </a>
+            </div>
+
+            <div class="acessibilidade_email">
+                <a href="javascript:void(0);" onclick="acessibEnviarPorEmail()" title="Enviar por e-mail">
+                    <div class="acessibilidade_svg">
+                        <img src="/imgs/ac_enviaremail.svg" class="hover-img" alt="Enviar por e-mail" title="Enviar por e-mail">
+                    </div>
+                    <div class="acessibilidade_texto">
+                        Enviar por e-mail
+                    </div>
+                </a>
+            </div>
+
+            <div class="acessibilidade_erro">
+                <a href="javascript:void(0);" onclick="acessibInformarErro()" title="Informar erro">
+                    <div class="acessibilidade_svg">
+                        <img src="/imgs/ac_erro.svg" class="hover-img" alt="Informar erro" title="Informar erro">
+                    </div>
+                    <div class="acessibilidade_texto">
+                        Informar erro
+                    </div>
+                </a>
+            </div>
+
+            <div class="acessibilidade_contraste">
+                <a href="javascript:void(0);" onclick="acessibContraste()" title="Contraste">
+                    <div class="acessibilidade_svg">
+                        <img src="/imgs/ac_contraste.svg" class="hover-img" alt="Contraste" title="Contraste">
+                    </div>
+                    <div class="acessibilidade_texto">
+                        Contraste
+                    </div>
+                </a>
+            </div>
+
+            <div class="acessibilidade_amais">
+                <a href="javascript:void(0);" onclick="acessibAumentarFonte()" title="Aumentar">
+                    <div class="acessibilidade_svg">
+                        <img src="/imgs/ac_aumentar.svg" class="hover-img" alt="Aumentar" title="Aumentar">
+                    </div>
+                    <div class="acessibilidade_texto">
+                        Aumentar
+                    </div>
+                </a>
+            </div>
+
+            <div class="acessibilidade_a">
+                <a href="javascript:void(0);" onclick="acessibFontePadrao()" title="Regular">
+                    <div class="acessibilidade_svg">
+                        <img src="/imgs/ac_regular.svg" class="hover-img" alt="Regular" title="Regular">
+                    </div>
+                    <div class="acessibilidade_texto">
+                        Regular
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<div id="modalInformarErro" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" style="color:#bbb">&times;</button>
+                <h4 class="modal-title">Informar Erro</h4>
+            </div>
+            <div class="modal-body">
+                <div id="divFormInformarErro">
+                    <p>Para solicitações ou reclamações, por favor, ligue para o telefone 156.</p>
+                    <form id="formInformarErro" method="post" onsubmit="acessibEnviarErro(event)">
+                        <input type="hidden" name="controle" value="CXGdEvs1pLFvwv8xmePOub5zthDS1WHHZTChw8wN1tuyQ8bpAesIvVjtdBodZ+0P" />
+                        <div class="form-group">
+                            <label>Endereço:</label>
+                            <p class="form-control-static">https://arvores.sjc.sp.gov.br/00010729</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="informarerro_nome">Nome:</label>
+                            <input type="text" name="nome" id="informarerro_nome" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label for="informarerro_email">* E-mail:</label>
+                            <input type="email" name="email" id="informarerro_email" class="form-control" required="required" />
+                        </div>
+                        <div class="form-group">
+                            <label for="informarerro_confemail">* Confirmação do e-mail:</label>
+                            <input type="email" name="confemail" id="informarerro_confemail" class="form-control" required="required" />
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="copia" value="S"> Desejo receber uma cópia dessa mensagem</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="prefeitura" value="S"> Aceito receber mensagens da Prefeitura no e-mail informado acima</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="informarerro_comentario">* Informações sobre o erro:</label>
+                            <textarea name="comentario" id="informarerro_comentario" rows="3" class="form-control" required="required"></textarea>
+                        </div>
+                        <div class="form-group text-center">
+                            <input type="submit" class="btn btn-primary" value="Enviar" />
+                            <button type="button" class="btn btn-default" style="margin-left:20px;" data-dismiss="modal">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="divSucessoInformarErro" style="display:none;">
+                    <p>Dados enviados com sucesso.</p>
+                    <div class="form-group text-center">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div id="modalEnviarPorEmail" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" style="color:#bbb">&times;</button>
+                <h4 class="modal-title">Enviar o link de conteúdo do site por e-mail</h4>
+            </div>
+            <div class="modal-body">
+                <div id="divFormEnviarPorEmail">
+                    <p>Para solicitações ou reclamações, por favor, ligue para o telefone 156.</p>
+                    <form id="formEnviarPorEmail" method="post" onsubmit="acessibEnviarPorEmailEnvia(event)">
+                        <input type="hidden" name="controle" value="CXGdEvs1pLFvwv8xmePOub5zthDS1WHHZTChw8wN1tuyQ8bpAesIvVjtdBodZ+0P" />
+                        <div class="form-group">
+                            <label>Endereço:</label>
+                            <p class="form-control-static">https://arvores.sjc.sp.gov.br/00010729</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="enviarporemail_emaildestino">* E-mail do destinatário:</label>
+                            <input type="email" name="emaildestino" id="enviarporemail_emaildestino" class="form-control" required="required" />
+                        </div>
+                        <div class="form-group">
+                            <label for="enviarporemail_meunome">* Meu nome:</label>
+                            <input type="text" name="meunome" id="enviarporemail_meunome" class="form-control" required="required" />
+                        </div>
+                        <div class="form-group">
+                            <label for="enviarporemail_meuemail">* Meu e-mail:</label>
+                            <input type="email" name="meuemail" id="enviarporemail_meuemail" class="form-control" required="required" />
+                        </div>
+                        <div class="form-group text-center">
+                            <input type="submit" class="btn btn-primary" value="Enviar" />
+                            <button type="button" class="btn btn-default" style="margin-left:20px;" data-dismiss="modal">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="divSucessoEnviarPorEmail" style="display:none;">
+                    <p>Dados enviados com sucesso.</p>
+                    <div class="form-group text-center">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+
+
+    
+    <div class="navbar navbar-default">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="/">Cadastro de &#193;rvores</a>
+            </div>
+            <div class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    <li><a href="/pesquisa" target="_top"><span class="glyphicon glyphicon-search"></span> Pesquisar</a></li>
+
+                    <li><a href="http://www.sjc.sp.gov.br/servicos/urbanismo-e-sustentabilidade/arboriza-sao-jose/" target="_top"><span class="glyphicon glyphicon-info-sign"></span> Informações sobre o cadastro de árvores</a></li>
+                    <li><a href="https://treinamento.sjc.sp.gov.br/mod/book/view.php?id=87" target="_blank"><span class="glyphicon glyphicon-question-sign"></span> Ajuda</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+
+
+    
+    <div id="div_corpo" class="container body-content">
+        
+
+
+
+    <style>
+        img {
+            width: 40%;
+        }
+
+        .body-content {
+            height: 70% !important;
+        }
+    </style>
+    <div style="height:90%">
+        <div class="hero-image">
+            <div class="hero-text" style="top:200px;">
+                <h4>A árvore pesquisada não foi encontrada.</h4>
+                <h4>Está em fase de cadastramento ou o QRCode foi trocado ou foi suprimida.</h4>
+                <h4>A Prefeitura agradece!</h4>
+            </div>
+        </div>
+        <div class="text-center" style="margin-top:20px">
+            <a href="/pesquisa" class="btn btn-primary" role="button">Pesquisar árvores</a>
+        </div>
+    </div>
+
+    </div>
+    
+
+
+    
+    <div id="div_iframe_rodape" style="width:100%; background-color:#213a73; margin-top:20px; bottom: 0">
+        <iframe width="100%" height="70" scrolling="no" frameborder="0" src="//servicos.sjc.sp.gov.br/cabecalho/rodape.htm"></iframe>
+    </div>
+    
+
+
+    <script src="/bundles/jquery?v=FVs3ACwOLIVInrAl5sdzR2jrCDmVOWFbZMY6g6Q0ulE1"></script>
+
+    <script src="/bundles/bootstrap?v=2Fz3B0iizV2NnnamQFrx-NbYJNTFeBJ2GM05SilbtQU1"></script>
+
+    <script src="/bundles/cookiesutil?v=B959VyYX1Jzj1K-dOVgI_QlleKNQNwUtex-Y_9WnO-Y1"></script>
+
+    <script src="/bundles/acessibilidade?v=DAtgLPrXE-DGmO0WeZ4GwtGc7yjEeINKmfdDPB776iU1"></script>
+
+    
+</body>
+</html>
