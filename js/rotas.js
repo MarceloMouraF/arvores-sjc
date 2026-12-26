@@ -50,6 +50,29 @@
   const col = f => ({ type: 'FeatureCollection', features: f });
   const linha = (c, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'LineString', coordinates: c } });
   const ponto = (c, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: c } });
+  // Regiões de longe e bairros mais de perto, para a pessoa se achar antes de marcar a saída.
+  // Com um ponto ou uma rota no mapa, eles saem e só as regiões voltam, se ela se afastar bastante.
+  const ATE_REGIAO = 12.4, ATE_BAIRRO = 14.2, comRota = () => celular() ? 11 : 11.6; // a cidade inteira na tela
+  let nomesDoFundo = [];
+  function porLugares() {
+    for (const [id, lista, tamanho] of [['regioes', S.regioes, 18], ['bairros', S.bairros, 14]]) {
+      mapa.addSource(id, { type: 'geojson', data: col(lista.map(l => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: l.poligonos } }))) });
+      mapa.addSource(id + '-nome', { type: 'geojson', data: col(lista.map(l => ponto(l.rotulo, { nome: l.nome, ordem: -l.qtd }))) });
+      mapa.addLayer({ id: id + '-linha', type: 'line', source: id, layout: { 'line-join': 'round' }, paint: { 'line-color': '#123f2d', 'line-opacity': .6, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 1.8] } });
+      mapa.addLayer({ id: id + '-nome', type: 'symbol', source: id + '-nome', layout: { 'text-field': ['get', 'nome'], 'text-font': ['Noto Sans Bold'], 'text-size': tamanho, 'text-max-width': 8, 'text-line-height': 1.15, 'text-padding': 3, 'symbol-sort-key': ['get', 'ordem'] },
+        paint: { 'text-color': '#123f2d', 'text-halo-color': '#fffffff2', 'text-halo-width': 2.2 } });
+    }
+  }
+  function localizar() {
+    const pontos = E.modo === 'montar' ? E.pontos.length : ['sugerir', 'pracas', 'ate'].includes(E.modo) && (E.de || E.ate), livre = !pontos && !E.opcoes.length;
+    for (const t of ['-linha', '-nome']) {
+      mapa.setLayerZoomRange('regioes' + t, 0, livre ? ATE_REGIAO : comRota());
+      mapa.setLayerZoomRange('bairros' + t, ATE_REGIAO, ATE_BAIRRO);
+      mapa.setLayoutProperty('bairros' + t, 'visibility', livre ? 'visible' : 'none');
+    }
+    // Os nomes do mapa de fundo dão lugar aos nossos enquanto eles aparecem.
+    for (const [id, min] of nomesDoFundo) mapa.setLayerZoomRange(id, Math.max(min, livre ? ATE_BAIRRO : comRota()), 24);
+  }
   function criarMapa() {
     if (mapa) return mapa.resize();
     mapa = new maplibregl.Map({ container: 'mapa-rotas', style: 'https://tiles.openfreemap.org/styles/positron', bounds: S.limites, fitBoundsOptions: { padding: { ...margem(), top: 30 } },
@@ -60,12 +83,14 @@
     mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     mapa.on('style.load', () => {
       S.tingir(mapa, true);
+      nomesDoFundo = mapa.getStyle().layers.filter(c => c['source-layer'] === 'place').map(c => [c.id, c.minzoom || 0]);
       for (const id of ['pracas', 'outras', 'rota', 'ingreme', 'vistas', 'kms', 'cursor']) mapa.addSource(id, { type: 'geojson', data: col([]) });
       mapa.addSource('todas', { type: 'geojson', data: S.pontos(), attribution: 'Árvores: Prefeitura de São José dos Campos' });
       const naPraca = ['boolean', ['get', 'sim'], false];
       mapa.addLayer({ id: 'pracas', type: 'fill', source: 'pracas', paint: { 'fill-color': ['case', naPraca, '#ffc629', '#8fc873'], 'fill-opacity': ['case', naPraca, .75, .45] } });
       mapa.addLayer({ id: 'pracas-linha', type: 'line', source: 'pracas', paint: { 'line-color': ['case', naPraca, '#8a6400', '#3f7d3a'], 'line-width': ['case', naPraca, 2, 1] } });
       mapa.addLayer({ id: 'todas', type: 'circle', source: 'todas', filter: ['<', ['get', 's'], 3], paint: { 'circle-color': '#1c7c43', 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 12, .12, 16, .35], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, .8, 15, 2.2, 18, 6] } });
+      porLugares();
       const larga = (a, b) => ['interpolate', ['linear'], ['zoom'], 11, a, 16, b], canto = { 'line-join': 'round', 'line-cap': 'round' };
       mapa.addLayer({ id: 'outras', type: 'line', source: 'outras', layout: canto, paint: { 'line-color': '#5f6b63', 'line-width': larga(3, 5), 'line-opacity': .65 } });
       mapa.addLayer({ id: 'outras-toque', type: 'line', source: 'outras', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 22 } });
@@ -84,6 +109,7 @@
       mapa.addLayer({ id: 'cursor', type: 'circle', source: 'cursor', paint: { 'circle-radius': 8, 'circle-color': '#ffc629', 'circle-stroke-color': '#10291e', 'circle-stroke-width': 3 } });
       setTimeout(() => { const c = document.querySelector('#mapa-rotas .maplibregl-ctrl-attrib'); if (c) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } }, 5000);
       pronto = true;
+      localizar();
       desenhar(true);
     });
     mapa.on('click', aoTocar);
@@ -137,7 +163,9 @@
   }
   /** Coloca no mapa a rota escolhida, as outras opções, as praças e os pontos marcados. */
   function desenhar(mover) {
-    if (!pronto || !R) return;
+    if (!pronto) return;
+    localizar();
+    if (!R) return;
     const r = atual(), quer = E.ranking, pede = E.modo === 'sugerir' || E.modo === 'ate';
     const poe = (id, f) => mapa.getSource(id).setData(col(f));
     const naLista = E.modo === 'prontas' && !r;
@@ -296,7 +324,7 @@
       ${campoRanking()}${campoSubida()}`,
     prontas: () => `<ul class="r-prontas">${(window.SJC_ROTAS || []).map((r, i) => S.cartaoRota(r, i)).join('')}</ul>`,
     arquivo: () => `<p>Abra o arquivo da sua corrida ou caminhada e veja por quais árvores e praças ela passa.</p>
-      <label class="botao r-arquivo">Escolher arquivo<input type="file" id="r-arquivo" accept=".gpx,.tcx,.kml,application/gpx+xml,application/xml,text/xml"></label>
+      <label class="botao r-arquivo">Escolher arquivo<input type="file" id="r-arquivo"></label>
       <p class="nota">Aceita GPX, TCX e KML. O arquivo não sai do seu aparelho.</p>
       <details class="r-mais"><summary>Como pegar o arquivo</summary><p><b>Strava:</b> no computador, abra a atividade, toque nos três pontos e em "Exportar GPX".</p><p><b>Garmin Connect:</b> no computador, abra a atividade, toque na engrenagem e em "Exportar para GPX".</p></details>`,
   };
@@ -457,7 +485,7 @@
     a.href = URL.createObjectURL(new Blob([t], { type: 'application/gpx+xml' }));
     a.download = `rota-arvores-sjc-${num(r.km, 1).replace(',', '_')}km.gpx`;
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 120000); // o iPhone pergunta antes de baixar e ainda precisa do arquivo
   }
   async function copiarLink(r) {
     const u = location.href.split('#')[0] + endereco(r);
