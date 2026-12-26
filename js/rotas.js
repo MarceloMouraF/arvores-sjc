@@ -25,8 +25,8 @@
     try { const v = +localStorage.getItem('pace'); return v >= PACE.de && v <= PACE.ate ? v : PACE.padrao; } catch { return PACE.padrao; }
   }
   const CURTOS = { montar: 'Sua rota', sugerir: 'Sugestão', pracas: 'Praças', ate: 'Ida', prontas: 'Prontas', arquivo: 'Seu trajeto' };
-  const E = { modo: '', tela: 'pedido', de: null, ate: null, pontos: [], volta: 'fechar', entre: '', ranking: ['ipes', 'frutiferas'], km: 5, voltar: true, subida: '', pracas: true, escolhidas: [], aMais: .25, opcoes: [], atual: 0, nome: '', pace: lerPace() };
-  let R = null, mapa, pronto = false, marcas = [], cursor, conta = 0;
+  const E = { modo: '', tela: 'pedido', de: null, ate: null, pontos: [], volta: 'fechar', entre: '', ranking: ['ipes', 'frutiferas'], km: 5, voltar: true, subida: '', pracas: true, escolhidas: [], aMais: .25, opcoes: [], atual: 0, nome: '', pace: lerPace(), ver: { vistas: true, todas: true, pracas: true }, nomes: null };
+  let R = null, mapa, camadas, pronto = false, marcas = [], cursor, conta = 0;
   const celular = () => matchMedia('(max-width:860px)').matches;
   const atual = () => E.opcoes[E.atual] || null;
   const tempo = m => m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor(Math.round(m) / 60)} h ${String(Math.round(m) % 60).padStart(2, '0')}`;
@@ -63,24 +63,38 @@
         paint: { 'text-color': '#123f2d', 'text-halo-color': '#fffffff2', 'text-halo-width': 2.2 } });
     }
   }
+  /** Ainda sem ponto nem rota: os bairros ajudam a escolher a saída. */
+  const livre = () => !E.opcoes.length && !(E.modo === 'montar' ? E.pontos.length : ['sugerir', 'pracas', 'ate'].includes(E.modo) && (E.de || E.ate));
+  const cor = classe => `<i class="ponto ${classe}"></i>`;
+  const gruposDeCamadas = () => [
+    { titulo: 'Árvores', itens: [{ k: 'vistas', nome: 'Da rota', selo: cor('verde'), sim: E.ver.vistas }, { k: 'todas', nome: 'Outras', selo: cor('claro'), sim: E.ver.todas }] },
+    { titulo: 'Cidade', itens: [{ k: 'pracas', nome: 'Praças', selo: '<i class="camada-cor praca"></i>', sim: E.ver.pracas }, { k: 'nomes', nome: 'Bairros', selo: '<i class="camada-cor limite"></i>', sim: E.nomes ?? livre() }] }];
+  function verCamadas() {
+    for (const [k, camadasDela] of [['vistas', ['vistas']], ['todas', ['todas']], ['pracas', ['pracas', 'pracas-linha', 'pracas-nome']]]) for (const c of camadasDela) mapa.setLayoutProperty(c, 'visibility', E.ver[k] ? 'visible' : 'none');
+    localizar();
+    camadas.pintar();
+  }
   function localizar() {
-    const pontos = E.modo === 'montar' ? E.pontos.length : ['sugerir', 'pracas', 'ate'].includes(E.modo) && (E.de || E.ate), livre = !pontos && !E.opcoes.length;
+    // Sem escolha em Camadas (null), valem as regras acima. Ligado, os bairros ficam em qualquer zoom.
+    const comBairros = E.nomes ?? livre(), sempre = E.nomes === true;
     for (const t of ['-linha', '-nome']) {
-      mapa.setLayerZoomRange('regioes' + t, 0, livre ? ATE_REGIAO : comRota());
-      mapa.setLayerZoomRange('bairros' + t, ATE_REGIAO, ATE_BAIRRO);
-      mapa.setLayoutProperty('bairros' + t, 'visibility', livre ? 'visible' : 'none');
+      mapa.setLayerZoomRange('regioes' + t, 0, comBairros ? ATE_REGIAO : comRota());
+      mapa.setLayerZoomRange('bairros' + t, ATE_REGIAO, sempre ? 24 : ATE_BAIRRO);
+      mapa.setLayoutProperty('regioes' + t, 'visibility', E.nomes === false ? 'none' : 'visible');
+      mapa.setLayoutProperty('bairros' + t, 'visibility', comBairros ? 'visible' : 'none');
     }
     // Os nomes do mapa de fundo dão lugar aos nossos enquanto eles aparecem.
-    for (const [id, min] of nomesDoFundo) mapa.setLayerZoomRange(id, Math.max(min, livre ? ATE_BAIRRO : comRota()), 24);
+    for (const [id, min] of nomesDoFundo) mapa.setLayerZoomRange(id, E.nomes === false ? min : Math.max(min, sempre ? 23 : comBairros ? ATE_BAIRRO : comRota()), 24);
   }
   function criarMapa() {
     if (mapa) return mapa.resize();
     mapa = new maplibregl.Map({ container: 'mapa-rotas', style: 'https://tiles.openfreemap.org/styles/positron', bounds: S.limites, fitBoundsOptions: { padding: { ...margem(), top: 30 } },
-      minZoom: 9, maxZoom: 19, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true, customAttribution: 'Altitude: IGC e Copernicus' },
-      locale: { 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar', 'AttributionControl.ToggleAttribution': 'Mostrar créditos do mapa' } });
+      minZoom: 9, maxZoom: 19, ...S.GIRO, attributionControl: { compact: true, customAttribution: 'Altitude: IGC e Copernicus' },
+      locale: { 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar', 'AttributionControl.ToggleAttribution': 'Mostrar créditos do mapa', ...S.GIRO_TEXTOS } });
     window.addEventListener('resize', () => mapa.resize());
-    mapa.touchZoomRotate.disableRotation();
-    mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    S.controles(mapa, t => avisar(t));
+    camadas = S.camadas(mapa, { grupos: gruposDeCamadas, aoAbrir: () => { if (celular()) gaveta(false); },
+      mudar: (k, sim) => { if (k === 'nomes') E.nomes = sim; else E.ver[k] = sim; if (pronto) verCamadas(); } });
     mapa.on('style.load', () => {
       S.tingir(mapa, true);
       nomesDoFundo = mapa.getStyle().layers.filter(c => c['source-layer'] === 'place').map(c => [c.id, c.minzoom || 0]);
@@ -109,7 +123,6 @@
       mapa.addLayer({ id: 'cursor', type: 'circle', source: 'cursor', paint: { 'circle-radius': 8, 'circle-color': '#ffc629', 'circle-stroke-color': '#10291e', 'circle-stroke-width': 3 } });
       setTimeout(() => { const c = document.querySelector('#mapa-rotas .maplibregl-ctrl-attrib'); if (c) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } }, 5000);
       pronto = true;
-      localizar();
       desenhar(true);
     });
     mapa.on('click', aoTocar);
@@ -135,7 +148,7 @@
     return { i, nome: R.nomeDoNo(i) };
   }
   function aoTocar(e) {
-    if (!R || !pronto || !E.modo) return;
+    if (!R || !pronto || camadas.tocou() || !E.modo) return;
     const { lng, lat } = e.lngLat, outra = mapa.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['outras-toque'] })[0];
     if (outra && E.modo === 'prontas') return void (location.hash = `#/rotas/prontas?r=${outra.properties.i}`);
     if (outra && E.modo !== 'montar') return escolherOpcao(outra.properties.i);
@@ -159,12 +172,12 @@
     if (!pronto || !pts.length) return;
     mapa.resize();
     const lo = pts.map(p => p[0]), la = pts.map(p => p[1]);
-    mapa.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: margem(), maxZoom: max, duration: 600 });
+    mapa.fitBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: margem(), maxZoom: max, duration: 600, bearing: mapa.getBearing() });
   }
   /** Coloca no mapa a rota escolhida, as outras opções, as praças e os pontos marcados. */
   function desenhar(mover) {
     if (!pronto) return;
-    localizar();
+    verCamadas();
     if (!R) return;
     const r = atual(), quer = E.ranking, pede = E.modo === 'sugerir' || E.modo === 'ate';
     const poe = (id, f) => mapa.getSource(id).setData(col(f));
@@ -511,7 +524,7 @@
   }
 
   // ---------------------------------------------------------------- ligações com a página
-  function gaveta(abrir) { $('r-painel').classList.toggle('aberto', abrir); $('r-puxador').setAttribute('aria-expanded', abrir); rotuloGaveta(); }
+  function gaveta(abrir) { if (abrir && camadas && celular()) camadas.fechar(); $('r-painel').classList.toggle('aberto', abrir); $('r-puxador').setAttribute('aria-expanded', abrir); rotuloGaveta(); }
   function rotuloGaveta() { $('r-puxador').querySelector('.abrir').textContent = $('r-painel').classList.contains('aberto') ? 'Ver mapa' : atual() ? 'Ver rota' : 'Opções'; }
   $('r-puxador').addEventListener('click', () => { gaveta(!$('r-painel').classList.contains('aberto')); if (atual()) enquadrar(atual().linha); });
   $('r-desfazer').addEventListener('click', () => { E.pontos.pop(); calcular(); });

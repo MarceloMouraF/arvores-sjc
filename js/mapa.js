@@ -11,7 +11,10 @@
   const COR = { arvore: '#1c7c43', bordaArvore: '#fff', fruta: '#f39c18', bordaFruta: '#7a4700', antiga: '#5c5f58', miolo: '#fff', linha: MATA, texto: MATA, halo: '#fffffff2', marca: MATA, fora: '#f3f6ee', borda: 0 };
   const ROTULOS = { '': ['árvore', 'árvores'], sairam: ['árvore sem ficha hoje', 'árvores sem ficha hoje'], trocas: ['possível troca de QR Code', 'possíveis trocas de QR Code'] };
   let mapa, pronto = false, filtro = S.vazio(), selecionada = null, aoAbrir = null, geo, camada = 'regiao', nomesDoFundo = [];
-  let fundo = 'claro', mostrarAntigas = !!S.meta.mudancas;
+  let fundo = 'claro', mostrarAntigas = !!S.meta.mudancas, camadas;
+  const ver = { frutas: true, demais: true };   // do botão Camadas; vale só para as fichas de hoje
+  const visivel = i => i >= S.n || (S.especies[S.col.e[i]].fruta ? ver.frutas : ver.demais);
+  const passaTudo = f => { const p = S.passa(f); return i => p(i) && visivel(i); };
 
   // ---------------------------------------------------------------- mapa
   let feitos;
@@ -84,12 +87,12 @@
     mapa = new maplibregl.Map({
       container: 'mapa', style: OFM + '/styles/positron',
       bounds: S.limites, fitBoundsOptions: { padding: margens() }, minZoom: 9, maxZoom: 20,
-      dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
+      ...S.GIRO, attributionControl: { compact: true },
       locale: { 'NavigationControl.ZoomIn': 'Aproximar', 'NavigationControl.ZoomOut': 'Afastar',
-        'AttributionControl.ToggleAttribution': 'Mostrar créditos do mapa' } });
+        'AttributionControl.ToggleAttribution': 'Mostrar créditos do mapa', ...S.GIRO_TEXTOS } });
     window.addEventListener('resize', () => mapa.resize());
-    mapa.touchZoomRotate.disableRotation();
-    mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    S.controles(mapa, avisar);
+    camadas = S.camadas(mapa, { grupos: gruposDeCamadas, mudar: mudarCamada, aoAbrir: () => gaveta(false) });
     geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 17 }, trackUserLocation: false });
     mapa.addControl(geo, 'top-right');
     geo.on('error', e => avisar(e.code === 1 ? 'O navegador não liberou sua localização.' : 'Não consegui obter sua localização agora.'));
@@ -131,7 +134,7 @@
       if (aoAbrir) { aoAbrir(); aoAbrir = null; }
     });
     mapa.on('click', e => {
-      if (!pronto) return;
+      if (!pronto || camadas.tocou()) return;
       const r = 12, p = e.point;
       const perto = mapa.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: CAMADAS.map(c => c[0]) });
       // De longe, o toque escolhe o lugar. De perto, ou dentro do lugar já escolhido, escolhe a árvore.
@@ -161,6 +164,28 @@
     mapa.on('mouseout', largar);
     mapa.on('zoom', limitesPeloZoom);
     mapa.on('moveend', () => { limitesPeloZoom(); nestaTela(); });
+  }
+
+  const cor = c => `<i class="ponto ${c}"></i>`;
+  function gruposDeCamadas() {
+    const so = antigas(filtro);
+    return [{ titulo: 'Árvores', nota: 'Círculo maior, árvore mais alta.' + (S.meta.mudancas ? ' <a href="#/historico">Por que sem ficha?</a>' : ''),
+      itens: so ? [{ k: 'antigas', nome: ROTULOS[filtro.situacao][1].replace(/^./, c => c.toUpperCase()), selo: cor('vazio'), sim: true, qtd: S.num(total) }]
+        : [{ k: 'frutas', nome: 'Frutíferas', selo: cor('fruta'), sim: ver.frutas, qtd: S.num(frutas) }, { k: 'demais', nome: 'Demais', selo: cor('verde'), sim: ver.demais, qtd: S.num(demais) },
+          ...(S.meta.mudancas ? [{ k: 'antigas', nome: 'Sem ficha', selo: cor('vazio'), sim: mostrarAntigas, qtd: S.num(semFicha) }] : [])] },
+      { titulo: 'Limites', k: 'limites', valor: camada, opcoes: [['regiao', 'Regiões'], ['bairro', 'Bairros'], ['', 'Nenhum']] },
+      { titulo: 'Fundo', k: 'fundo', valor: fundo, opcoes: [['claro', 'Claro'], ['ruas', 'Ruas']] }];
+  }
+  function trocarCamada(c) {
+    camada = c;
+    if (pronto) realcar(null);
+    aplicar();
+  }
+  function mudarCamada(k, v) {
+    if (k === 'limites') return trocarCamada(v);
+    if (k === 'fundo') return trocarFundo(v);
+    if (k === 'antigas') { if (antigas(filtro)) return mudar({ situacao: '' }); mostrarAntigas = v; } else ver[k] = v;
+    aplicar();
   }
 
   const porAltura = k => ['*', k, ['sqrt', ['/', ['get', 'h'], 50]]];
@@ -211,15 +236,16 @@
   const lugarDe = f => S.bairros[f.bairro] || S.regioes[f.regiao];
 
   // Quantas árvores passam no filtro, na seleção e em cada bairro e região.
-  let total = 0, frutas = 0, semFicha = 0, porBairro = [], porRegiao = [];
+  let total = 0, frutas = 0, demais = 0, semFicha = 0, porBairro = [], porRegiao = [];
   function contar() {
     const passa = S.passa({ ...filtro, regiao: -1, bairro: -1 }), velha = S.passa({ ...filtro, situacao: 'sairam' }), { b, r, e } = S.col;
-    total = frutas = semFicha = 0;
+    total = frutas = demais = semFicha = 0;
     porBairro = S.bairros.map(() => 0);
     porRegiao = S.regioes.map(() => 0);
     for (let i = 0; i < S.total; i++) if (passa(i)) {
-      if (b[i] >= 0) { porBairro[b[i]]++; porRegiao[r[i]]++; }
-      if (filtro.bairro >= 0 ? b[i] === filtro.bairro : filtro.regiao < 0 || r[i] === filtro.regiao) { total++; if (S.especies[e[i]].fruta) frutas++; }
+      const mostra = visivel(i);
+      if (mostra && b[i] >= 0) { porBairro[b[i]]++; porRegiao[r[i]]++; }
+      if (filtro.bairro >= 0 ? b[i] === filtro.bairro : filtro.regiao < 0 || r[i] === filtro.regiao) { total += mostra; if (S.especies[e[i]].fruta) frutas++; else demais++; }
     }
     for (let i = S.n; i < S.total; i++) if (velha(i)) semFicha++;
   }
@@ -254,10 +280,11 @@
     $('limpar').disabled = semFiltro(filtro);
     if (pronto) {
       const ex = expressao(filtro);
-      for (const [id, grupo] of CAMADAS) mapa.setFilter(id, ['all', grupo, ex]);
+      for (const [id, grupo] of CAMADAS) mapa.setFilter(id, ['all', grupo, ex, ...(id === 'sairam' || ver.frutas && ver.demais ? [] : [['==', ['get', 'frutiferas'], ver.frutas ? 1 : ver.demais ? 0 : 2]])]);
       mapa.setPaintProperty('sairam', 'circle-radius', filtro.situacao === 'trocas' ? raio(5, 6) : antigas(filtro) ? raio(2, 3.4) : raio(1, 2.2)); // sozinhas, maiores; as trocas são poucas
       desenharLugares();
       nestaTela();
+      camadas.pintar();
     }
   }
 
@@ -266,7 +293,7 @@
   function legenda() {
     const so = antigas(filtro);
     $('l-fruta').textContent = S.num(frutas);
-    $('l-outra').textContent = S.num(total - frutas);
+    $('l-outra').textContent = S.num(demais);
     $('l-antiga').textContent = S.num(so ? total : semFicha);
     $('l-antiga-nome').textContent = filtro.situacao === 'trocas' ? 'Possível troca de QR Code' : 'Sem ficha hoje';
     $('l-item-fruta').hidden = $('l-item-outra').hidden = so;
@@ -278,10 +305,9 @@
 
   function nestaTela() {
     if (!pronto) return;
-    const b = mapa.getBounds(), o = b.getWest(), l = b.getEast(), s = b.getSouth(), t = b.getNorth();
-    const passa = S.passa(filtro), c = S.col, conta = new Map();
+    const tela = S.naTela(mapa), passa = passaTudo(filtro), c = S.col, conta = new Map();
     let soma = 0;
-    for (const i of S.comLugar) if (c.lon[i] > o && c.lon[i] < l && c.lat[i] > s && c.lat[i] < t && passa(i)) {
+    for (const i of S.comLugar) if (tela(c.lon[i], c.lat[i]) && passa(i)) {
       soma++;
       conta.set(c.e[i], (conta.get(c.e[i]) || 0) + 1);
     }
@@ -294,8 +320,8 @@
   /** As já marcadas e as árvores da tela com os filtros de agora. São muitas de longe: vão as mais perto do centro. */
   $('m-pins').addEventListener('click', () => {
     if (!pronto) return;
-    const b = mapa.getBounds(), m = mapa.getCenter(), passa = S.passa(filtro), c = S.col, CABEM = 3000;
-    const l = S.comLugar.filter(i => b.contains([c.lon[i], c.lat[i]]) && passa(i)), longe = i => (c.lon[i] - m.lng) ** 2 * .85 + (c.lat[i] - m.lat) ** 2;
+    const tela = S.naTela(mapa), m = mapa.getCenter(), passa = passaTudo(filtro), c = S.col, CABEM = 3000;
+    const l = S.comLugar.filter(i => tela(c.lon[i], c.lat[i]) && passa(i)), longe = i => (c.lon[i] - m.lng) ** 2 * .85 + (c.lat[i] - m.lat) ** 2;
     S.exportarPins({ itens: S.itensPins([...new Set([...S.pins, ...l.sort((p, q) => longe(p) - longe(q)).slice(0, CABEM)])]), tipos: S.TIPOS_PINS, nome: 'Árvores de São José dos Campos', arquivo: 'arvores-sjc',
       aviso: l.length > CABEM ? `Esta tela tem ${S.num(l.length)} árvores. Aqui estão as ${S.num(CABEM)} mais perto do centro do mapa: aproxime ou use os filtros para chegar às outras.` : '' });
   });
@@ -339,11 +365,11 @@
         caixa = [[xs[k], ys[k]], [xs[f], ys[f]]];
       }
     }
-    mapa.fitBounds(caixa, { padding: margens(), maxZoom: 16, duration: 700 });
+    mapa.fitBounds(caixa, { padding: margens(), maxZoom: 16, duration: 700, bearing: mapa.getBearing() });
   }
   // Espaço ocupado pela busca, pela legenda aberta e pelos botões.
   function margens() {
-    if (matchMedia('(max-width:860px)').matches) return { top: 128, bottom: 56, left: 24, right: 24 };
+    if (matchMedia('(max-width:860px)').matches) return { top: 84, bottom: 56, left: 24, right: 24 };
     return { top: 90, bottom: 50, left: $('legenda').open && $('mapa').clientWidth > 900 ? 306 : 50, right: 70 };
   }
 
@@ -391,6 +417,7 @@
   }
   // No celular os filtros ficam em uma gaveta; no computador estão sempre à vista.
   function gaveta(aberta) {
+    if (aberta && camadas) camadas.fechar();
     $('filtros').classList.toggle('aberto', aberta);
     $('puxador').setAttribute('aria-expanded', aberta);
     $('puxador').querySelector('.abrir').textContent = aberta ? 'Fechar' : 'Filtros';
@@ -448,6 +475,7 @@
     f.hidden = false;
     f.scrollTop = 0;
     gaveta(false);
+    if (camadas) camadas.fechar();
     document.querySelector('.pagina-mapa').classList.add('com-ficha');
     f.focus({ preventScroll: true });
   }
@@ -512,10 +540,7 @@
   $('f-bairro').addEventListener('change', ev => +ev.target.value < 0 ? tirarLugar('bairro') : escolherLugar(S.bairros[ev.target.value]));
   $('contornos').addEventListener('click', ev => {
     const b = ev.target.closest('[data-camada]');
-    if (!b) return;
-    camada = b.dataset.camada;
-    if (pronto) realcar(null);
-    aplicar();
+    if (b) trocarCamada(b.dataset.camada);
   });
   $('fundos').addEventListener('click', ev => { const b = ev.target.closest('[data-fundo]'); if (b) trocarFundo(b.dataset.fundo); });
   $('l-mostrar').addEventListener('change', ev => { mostrarAntigas = ev.target.checked; aplicar(); });
