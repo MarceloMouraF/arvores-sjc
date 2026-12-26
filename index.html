@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Árvores de São José</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mapa e consulta das árvores com QR Code de São José dos Campos, a partir dos dados públicos do Cadastro de Árvores.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://marcelomouraf.github.io/arvores-sjc/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://marcelomouraf.github.io/arvores-sjc/">
+<meta property="og:title" content="Árvores de São José dos Campos">
+<meta property="og:description" content="Mais de 86 mil árvores no mapa, com espécie, altura e fotos. E rotas para andar e correr passando por elas.">
+<meta property="og:image" content="https://marcelomouraf.github.io/arvores-sjc/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Desenho de árvores da cidade em escala, com o nome do site.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%237a5b43' d='M14 18h4l1 13h-6z'/%3E%3Cpath fill='%231d5b36' d='M16 1a8 8 0 0 1 7.500 5.200A7.500 7.500 0 0 1 23 21H9A7.500 7.500 0 0 1 8.500 6.200 8 8 0 0 1 16 1z'/%3E%3Cpath fill='%237cc06a' d='M13 4a5 5 0 0 1 5 5 5 5 0 0 1-8 6 4.500 4.500 0 0 1-1-7 5 5 0 0 1 4-4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Gabarito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <a class="marca" href="#/">
+    <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><path fill="#7a5b43" d="M14 18h4l1 13h-6z"/><path fill="#1d5b36" d="M16 1a8 8 0 0 1 7.500 5.200A7.500 7.500 0 0 1 23 21H9A7.500 7.500 0 0 1 8.500 6.200 8 8 0 0 1 16 1z"/><path fill="#7cc06a" d="M13 4a5 5 0 0 1 5 5 5 5 0 0 1-8 6 4.500 4.500 0 0 1-1-7 5 5 0 0 1 4-4z"/></svg>
+    <span>Árvores de São José<small>projeto independente</small></span>
+  </a>
+  <nav class="menu" aria-label="Principal">
+    <a href="#/" data-rota="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10"/></svg>Início</a>
+    <a href="#/mapa" data-rota="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>Mapa</a>
+    <a href="#/rotas" data-rota="rotas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17c7 0 3-9.500 12-9.500"/><circle cx="5" cy="17" r="2.200"/><circle cx="19" cy="7" r="2.200"/></svg>Rotas</a>
+    <a href="#/especies" data-rota="especies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C5 10 10 4 20 4c0 10-5 15-13 14M5 20l8-9"/></svg>Espécies</a>
+    <a href="#/sobre" data-rota="sobre"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.5"/></svg>Sobre</a>
+  </nav>
+</header>
+
+<p class="previa" id="previa" hidden></p>
+
+<main id="conteudo" tabindex="-1">
+
+  <section class="pagina" data-pagina="inicio" hidden>
+    <div class="cena" id="cena">
+      <svg id="cena-arte" aria-hidden="true"></svg>
+      <div class="cena-texto">
+        <h1>Que árvore é essa?</h1>
+        <p>Cada árvore com QR Code de São José dos Campos tem nome, tamanho, fotos e endereço. Encontre a sua.</p>
+        <div class="busca" data-busca="inicio"></div>
+        <div class="acoes">
+          <a class="botao" href="#/mapa">Abrir o mapa</a>
+          <a class="botao claro" href="#/mapa?tipo=frutiferas">Árvores frutíferas</a>
+        </div>
+      </div>
+      <ul class="cena-nomes" id="cena-nomes" aria-label="Espécies desenhadas em escala, com a altura típica de cada uma"></ul>
+    </div>
+
+    <div class="mata">
+      <dl class="numeros" id="numeros"></dl>
+      <div class="cidade">
+        <div class="retrato" id="retrato-area">
+          <canvas id="retrato"></canvas>
+          <svg id="retrato-bairros" aria-hidden="true"></svg>
+          <div id="cidade-mapa" role="region" aria-label="Mapa das árvores por bairro"></div>
+          <span class="dica" id="retrato-dica" hidden></span>
+        </div>
+        <div class="cidade-texto">
+          <h2>Comece pelo seu bairro</h2>
+          <p>Cada ponto é uma árvore: <span class="chave"><i class="ponto ouro"></i>frutíferas</span> e <span class="chave"><i class="ponto broto"></i>demais</span>. Toque em um bairro para aproximar. De perto, toque em uma árvore para abrir a ficha.</p>
+          <div class="regioes" id="regioes" role="group" aria-label="Regiões"></div>
+          <ol class="bairros" id="bairros-lista"></ol>
+          <a class="botao claro" id="cidade-abrir" href="#/mapa">Abrir o mapa com filtros</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="faixa">
+      <h2>Algumas das mais comuns</h2>
+      <p class="nota">As fotos são do próprio cadastro. Escolha uma espécie para ver onde ela está.</p>
+      <ul class="cartoes" id="cartoes"></ul>
+      <a class="seguir" href="#/especies">Ver todas as espécies</a>
+    </div>
+
+    <div class="faixa passeio" id="passeio" hidden>
+      <div class="passeio-texto">
+        <h2>Saia para ver as árvores</h2>
+        <p>Monte uma rota de caminhada ou corrida, com os km e as subidas já calculados, ou escolha uma pronta.</p>
+        <a class="botao" href="#/rotas">Fazer uma rota</a>
+      </div>
+      <ul class="r-prontas" id="passeio-rotas"></ul>
+    </div>
+
+    <div class="faixa pomar">
+      <div class="pomar-texto">
+        <h2>Um pomar espalhado pelas ruas</h2>
+        <p id="pomar-frase"></p>
+      </div>
+      <ul class="frutas" id="frutas"></ul>
+    </div>
+
+    <div class="faixa duas">
+      <div>
+        <h2 id="titulo-altura">Quanto elas medem</h2>
+        <p class="nota">Quantidade de árvores por faixa de altura, em metros.</p>
+        <div class="colunas" id="alturas" role="img" aria-labelledby="titulo-altura"></div>
+      </div>
+      <div class="placa-area">
+        <svg class="placa" id="placa" viewBox="0 0 200 250" aria-hidden="true"></svg>
+        <div>
+          <h2>Viu uma placa destas?</h2>
+          <p>É a identidade da árvore. Aponte a câmera para o QR Code ou digite na busca daqui o número que aparece no fim do endereço, logo abaixo dele.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pagina pagina-mapa" data-pagina="mapa" hidden>
+    <aside class="filtros" id="filtros" aria-label="Filtros do mapa">
+      <button class="puxador" id="puxador" type="button" aria-expanded="false" aria-controls="filtros-corpo">
+        <span class="contagem"><b id="contagem">0</b> <span id="contagem-rotulo">árvores</span></span>
+        <span class="abrir">Filtros</span>
+      </button>
+      <div class="filtros-corpo" id="filtros-corpo">
+        <div class="escolhidas" id="escolhidas"></div>
+        <fieldset class="onde">
+          <legend>Onde</legend>
+          <label for="f-regiao">Região<select id="f-regiao"></select></label>
+          <label for="f-bairro">Bairro<select id="f-bairro"></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>Tipo</legend>
+          <div class="opcoes" id="f-tipos"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Origem</legend>
+          <div class="opcoes origem" id="f-origens"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Altura</legend>
+          <div class="opcoes" id="f-altura"></div>
+        </fieldset>
+        <label class="campo" for="f-ano">Ano da última vistoria
+          <select id="f-ano"><option value="">Todos</option></select>
+        </label>
+        <label class="marcar"><input type="checkbox" id="f-laudo"> Só com laudo técnico</label>
+        <button class="botao limpar" id="limpar" type="button">Limpar filtros</button>
+        <div class="nesta-tela">
+          <h2 id="tela-titulo">Nesta parte do mapa</h2>
+          <p class="nota" id="tela-total"></p>
+          <ol class="barras" id="tela-especies"></ol>
+        </div>
+        <details class="historico" id="historico">
+          <summary>Histórico do cadastro</summary>
+          <label class="campo" for="f-situacao">Mostrar
+            <select id="f-situacao">
+              <option value="">Fichas de hoje</option>
+              <option value="sairam">Sem ficha hoje</option><option value="trocas">Possível troca de QR Code</option>
+            </select>
+          </label>
+          <a href="#/historico">Entenda o histórico</a>
+        </details>
+      </div>
+    </aside>
+    <div class="area-mapa">
+      <div class="mapa-topo">
+        <div class="busca" data-busca="mapa"></div>
+        <div class="contornos" id="contornos" role="group" aria-label="Limites no mapa">
+          <button type="button" data-camada="regiao">Regiões</button><button type="button" data-camada="bairro">Bairros</button><button type="button" data-camada="">Sem limites</button>
+        </div>
+      </div>
+      <div id="mapa" aria-label="Mapa das árvores"></div>
+      <span class="dica" id="mapa-dica" hidden></span>
+      <button class="perto" id="perto" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Perto de mim
+      </button>
+      <details class="legenda" id="legenda" open>
+        <summary>Legenda e fundo</summary>
+        <ul>
+          <li id="l-item-fruta"><i class="ponto fruta"></i>Frutífera<b id="l-fruta"></b></li>
+          <li id="l-item-outra"><i class="ponto verde"></i>Demais árvores<b id="l-outra"></b></li>
+          <li id="l-item-antiga"><label for="l-mostrar"><i class="ponto vazio"></i><span id="l-antiga-nome">Sem ficha hoje</span><b id="l-antiga"></b><input type="checkbox" id="l-mostrar" aria-label="Mostrar no mapa as árvores sem ficha hoje"></label>
+            <small id="l-nota">Pode ter sido cortada, ter trocado de QR Code ou estar em cadastramento. <a href="#/historico">Entenda</a></small></li>
+          <li class="tamanho"><svg viewBox="0 0 46 20" aria-hidden="true"><circle cx="5" cy="14" r="3"/><circle cx="16" cy="12" r="5"/><circle cx="34" cy="10" r="8.500"/></svg>Quanto maior, mais alta</li>
+        </ul>
+        <div class="fundos" id="fundos" role="group" aria-label="Fundo do mapa">
+          <button type="button" data-fundo="claro">Claro</button><button type="button" data-fundo="ruas">Ruas</button>
+        </div>
+      </details>
+      <p class="aviso-mapa" id="aviso-mapa" role="status" hidden></p>
+    </div>
+    <article class="ficha" id="ficha" aria-label="Ficha da árvore" tabindex="-1" hidden></article>
+  </section>
+
+  <section class="pagina pagina-mapa rotas" data-pagina="rotas" hidden>
+    <aside class="filtros" id="r-painel" aria-label="Rota">
+      <button class="puxador" id="r-puxador" type="button" aria-expanded="false" aria-controls="r-corpo">
+        <span class="contagem" id="r-contagem"></span><span class="abrir">Opções</span>
+      </button>
+      <div class="filtros-corpo" id="r-corpo"></div>
+    </aside>
+    <div class="area-mapa">
+      <div class="r-flutua"><p class="r-dica" id="r-dica" hidden></p><button type="button" id="r-desfazer" hidden>Desfazer</button></div>
+      <div id="mapa-rotas" aria-label="Mapa da rota"></div>
+      <p class="aviso-mapa" id="r-aviso" role="status" hidden></p>
+    </div>
+  </section>
+
+  <section class="pagina" data-pagina="especies" hidden>
+    <header class="capa"><h1>Espécies</h1><p id="especies-resumo"></p></header>
+    <div class="simples">
+      <div class="ferramentas">
+        <input id="q-especie" type="search" placeholder="Nome popular ou científico" aria-label="Filtrar espécies" autocomplete="off">
+        <div class="opcoes linha" id="q-tipos" role="group" aria-label="Tipo"></div>
+        <div class="opcoes linha" id="q-origens" role="group" aria-label="Origem"></div>
+        <div class="ordenar">
+          <label for="q-ordem">Ordenar por</label>
+          <select id="q-ordem">
+            <option value="n">Quantidade</option><option value="p">Nome popular</option><option value="c">Nome científico</option>
+            <option value="h">Altura típica</option><option value="d">Grossura do tronco</option>
+          </select>
+          <button type="button" id="q-sentido"></button>
+        </div>
+      </div>
+      <ul class="lista-especies" id="lista-especies"></ul>
+      <button class="botao" id="mais-especies" type="button">Mostrar mais</button>
+    </div>
+  </section>
+
+  <section class="pagina" data-pagina="historico" hidden>
+    <header class="capa"><h1>Histórico do cadastro</h1><p>Quantas fichas havia em cada consulta e o que mudou entre uma e outra.</p></header>
+    <div class="simples texto">
+      <p class="espera" id="historico-estado"></p>
+      <div id="historico-corpo" hidden>
+        <h2>O cadastro em três consultas</h2>
+        <ol class="consultas" id="consultas"></ol>
+        <h2>Fichas que não existem mais no portal</h2>
+        <ul class="periodos" id="sem-ficha"></ul>
+        <h2>Fichas novas</h2>
+        <p>São códigos que não existiam na coleta de abril de 2025 e hoje existem, ou que passaram a ser de outra árvore. Novo é o registro: a árvore pode ter acabado de ser plantada ou estar ali há décadas e só agora ter recebido a placa.</p>
+        <ul class="periodos" id="fichas-novas"></ul>
+        <h2>Por que aparece um período, e não o ano exato</h2>
+        <p>O portal não informa quando uma ficha saiu do ar. Só dá para saber que ela existia em uma consulta e não existia na seguinte. Se o código já foi dado a outra árvore, a data da vistoria dela encurta o período.</p>
+        <h2>O que significa ficar sem ficha</h2>
+        <p>O código existia em uma consulta e o portal da prefeitura não o encontrou na seguinte. Nesses casos, o portal dá três motivos possíveis:</p>
+        <ul class="motivos">
+          <li><b>Supressão:</b> a árvore foi cortada ou retirada.</li>
+          <li><b>Troca do QR Code:</b> a árvore continua lá, com outro número.</li>
+          <li><b>Cadastramento:</b> a ficha ainda está sendo feita.</li>
+        </ul>
+        <p>O portal não diz qual deles vale para cada árvore.</p>
+        <h2>O mesmo número pode mudar de árvore</h2>
+        <p>A prefeitura reaproveita alguns códigos. Por isso a comparação confere também a espécie, o lugar e o tronco, e não só o número.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pagina" data-pagina="gpx" hidden>
+    <header class="capa"><h1>Como usar o GPX</h1><p>Leve a rota daqui para o relógio ou para o app de corrida.</p></header>
+    <div class="simples texto">
+      <h2>Em resumo</h2>
+      <ol>
+        <li>Faça a rota e toque em <b>Baixar GPX</b>.</li>
+        <li>Abra o arquivo no app do seu relógio e salve a rota. No Strava e no Polar, isso é feito pelo site.</li>
+        <li>Mande para o relógio e selecione a rota antes de começar a correr.</li>
+      </ol>
+      <p>Não usa relógio? O OsmAnd mostra a rota no celular. Você também pode usar o botão <b>Abrir no Google Maps</b>, que dispensa o arquivo.</p>
+      <p><a class="botao" id="gpx-voltar" href="#/rotas">Fazer uma rota</a></p>
+
+      <h2>O que vem no arquivo</h2>
+      <p>GPX é um formato aberto, feito para trocar trajetos entre aparelhos. O mesmo arquivo serve para todos os apps desta página.</p>
+      <p>O daqui leva a linha da rota e a altitude de cada trecho. As árvores e a sua meta de pace não vão junto.</p>
+
+      <h2>Passo a passo</h2>
+      <details class="r-mais guia"><summary>Garmin</summary>
+        <h3>Pelo celular</h3>
+        <ol><li>Baixe o GPX, toque no arquivo e escolha abrir ou compartilhar com o Garmin Connect.</li><li>Escolha o tipo de percurso, dê um nome curto e salve.</li><li>No percurso salvo, toque em "Enviar para dispositivo" e sincronize o relógio.</li></ol>
+        <h3>Pelo computador</h3>
+        <ol><li>Entre em <a href="https://connect.garmin.com/" target="_blank" rel="noopener">connect.garmin.com</a>.</li><li>Abra a parte de treinamento e planejamento, depois "Percursos", e use "Importar" no fim da lista.</li><li>Salve e use "Enviar para dispositivo".</li></ol>
+        <h3>Na hora de correr</h3>
+        <p>No relógio, procure "Navegação" e "Percursos" e escolha a rota. O caminho no menu muda de um modelo para outro.</p>
+      </details>
+      <details class="r-mais guia"><summary>Meta de pace no Garmin (PacePro)</summary>
+        <p>O PacePro junta um percurso com uma meta de pace ou de tempo e calcula o ritmo de cada trecho, já contando as subidas. Durante a corrida, o relógio mostra se você está adiantado ou atrasado.</p>
+        <ol><li>Importe a rota para o Garmin Connect, como explicado acima.</li><li>Na parte de treinamento e planejamento, abra "Estratégias de ritmo PacePro".</li><li>Escolha o percurso e a meta, salve e envie para o relógio.</li></ol>
+        <p>Nem todo Garmin tem essa função. Ela existe, por exemplo, nos Forerunner 55, 165, 255, 265, 955 e 965 e nos Fenix 7 e 8. Se o seu não tiver, use a tabela "Tempo em cada km", que aparece junto da rota neste site.</p>
+      </details>
+      <details class="r-mais guia"><summary>Strava</summary>
+        <ol><li>No computador, entre em <a href="https://www.strava.com/" target="_blank" rel="noopener">strava.com</a> e abra "Painel", "Meus percursos" e "Criar novo percurso".</li><li>Envie o arquivo GPX, confira a linha no mapa e salve.</li><li>No celular, abra a tela de gravar atividade, toque no ícone de rota e escolha o percurso salvo.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Amazfit (Zepp)</summary>
+        <ol><li>Toque no arquivo baixado e abra com o app Zepp.</li><li>Salve a rota e envie para o relógio.</li><li>No relógio, abra o treino, "Navegação", "Minhas Rotas" e escolha a rota.</li></ol>
+        <p>Só funciona nos modelos que têm navegação.</p>
+      </details>
+      <details class="r-mais guia"><summary>COROS</summary>
+        <ol><li>Toque no arquivo baixado, escolha o app COROS e salve a rota.</li><li>No app, abra a página de explorar e a biblioteca de rotas.</li><li>Abra a rota e sincronize com o relógio.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Polar</summary>
+        <ol><li>No computador, entre em <a href="https://flow.polar.com/" target="_blank" rel="noopener">flow.polar.com</a> e abra os "Favoritos".</li><li>Use "Importar percurso", envie o GPX e salve.</li><li>Sincronize o relógio e escolha a rota ao começar o treino.</li></ol>
+        <p>Vale para Pacer Pro, Vantage V2, V3 e M3, Grit X e outros modelos com orientação de percurso.</p>
+      </details>
+      <details class="r-mais guia"><summary>Suunto</summary>
+        <ol><li>No app Suunto, abra o mapa e toque no sinal de mais.</li><li>Importe o GPX, salve e sincronize com o relógio.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Samsung Galaxy Watch</summary>
+        <p>A Samsung só libera rotas em GPX no Galaxy Watch5 Pro e no Galaxy Watch Ultra.</p>
+        <ol><li>No celular, abra o Samsung Health e comece a preparar uma corrida.</li><li>Escolha a rota como alvo e importe o arquivo GPX.</li><li>Com o relógio conectado, a rota aparece nele.</li></ol>
+        <p>No Watch Ultra, a Samsung recomenda deixar uma distância entre a saída e a chegada, senão o relógio pode se confundir. Em uma volta fechada, siga a linha no mapa.</p>
+      </details>
+      <details class="r-mais guia"><summary>Apple Watch</summary>
+        <p>É preciso um app que leia GPX, como o WorkOutDoors. Ele mostra a rota no pulso, com o perfil das subidas, e avisa se você sair do caminho.</p>
+      </details>
+      <details class="r-mais guia"><summary>Só com o celular (OsmAnd)</summary>
+        <ol><li>Instale o OsmAnd, que existe para Android e iPhone, e baixe nele o mapa da região.</li><li>Toque no arquivo GPX e escolha abrir com o OsmAnd.</li><li>A rota fica em "Meus lugares", na aba de trilhas, e aparece no mapa mesmo sem internet.</li></ol>
+      </details>
+      <details class="r-mais guia"><summary>Google</summary>
+        <p>O app Google Maps não abre GPX. Use o botão "Abrir no Google Maps", que já leva os pontos da rota.</p>
+        <p>Para ver a linha exata, use o <a href="https://mymaps.google.com/" target="_blank" rel="noopener">Google My Maps</a> no computador: crie um mapa, toque em "Importar" e escolha o arquivo.</p>
+      </details>
+
+      <h2>Se der errado</h2>
+      <ul>
+        <li><b>O app não aparece na lista:</b> abra a pasta de downloads no gerenciador de arquivos do celular, segure o dedo no GPX e use "Compartilhar".</li>
+        <li><b>A rota não chega ao relógio:</b> abra o app do relógio com o Bluetooth ligado e sincronize de novo.</li>
+        <li><b>A distância ficou um pouco diferente:</b> é normal. O GPS do relógio mede por onde você passou, e não a linha do mapa.</li>
+      </ul>
+      <p class="nota">Conferido em dezembro de 2026 nas páginas de ajuda de <a href="https://support.strava.com/pt-BR/articles/15402061-como-faco-para-criar-uma-rota-a-partir-de-um-arquivo-gpx" target="_blank" rel="noopener">Strava</a>, <a href="https://support.coros.com/hc/en-us/articles/24181489692436-How-to-download-and-use-routes" target="_blank" rel="noopener">COROS</a>, <a href="https://support.polar.com/br/how-to-import-route" target="_blank" rel="noopener">Polar</a>, <a href="https://apac.suunto.com/pages/what-type-of-files-can-i-import-to-the-suunto-app" target="_blank" rel="noopener">Suunto</a>, <a href="https://support.amazfit.com/po/amazfit_balance/docs/X1hqd3dyuo0xtsxvYUMcer9GnHe" target="_blank" rel="noopener">Amazfit</a>, <a href="https://www.samsung.com/us/support/answer/ANS10003407" target="_blank" rel="noopener">Samsung</a>, <a href="https://osmand.net/docs/user/personal/tracks/manage-tracks" target="_blank" rel="noopener">OsmAnd</a> e <a href="https://support.google.com/mymaps/answer/3024836?hl=pt-BR" target="_blank" rel="noopener">Google</a>, no <a href="https://www8.garmin.com/manuals/webhelp/GUID-EECCAC99-90D6-4AB1-9A3A-EC433D3365E2/PT-BR/GUID-27B26831-3708-46EA-BF15-18039D28EC3A.html" target="_blank" rel="noopener">manual da Garmin</a> e em um <a href="https://garmin.vaw.be/pt/community/day-86-import-gpx-file-to-garmin" target="_blank" rel="noopener">guia de usuário para importar no Garmin Connect</a>. Os menus podem mudar com as atualizações.</p>
+    </div>
+  </section>
+
+  <section class="pagina" data-pagina="sobre" hidden>
+    <header class="capa"><h1>Sobre os dados</h1><p>Este é um projeto independente, sem vínculo com a Prefeitura de São José dos Campos.</p></header>
+    <div class="simples texto">
+      <h2>De onde vêm</h2>
+      <p>As informações são do <a href="https://arvores.sjc.sp.gov.br/" target="_blank" rel="noopener">Cadastro de Árvores</a>, o portal público em que cada árvore identificada tem um número e um QR Code. As fotos e os laudos são abertos direto do portal.</p>
+      <p>Os mapas de fundo são do OpenStreetMap, pelo OpenFreeMap.</p>
+      <p id="sobre-coleta"></p>
+      <h2>Como ler</h2>
+      <ul>
+        <li><b>DAP</b> é o diâmetro do tronco à altura do peito. Quando a medida foi feita na base, a ficha avisa.</li>
+        <li><b>Última vistoria</b> é a data da coleta informada pelo portal. A árvore pode ter crescido desde então.</li>
+        <li><b>Altura típica</b> é a mediana: metade das árvores da espécie é mais alta, metade é mais baixa.</li>
+        <li><b>Frutíferas, ipês e palmeiras</b> são grupos deste projeto, feitos pelo nome de cada espécie. <b>Outras</b> reúne todo o resto.</li>
+        <li><b>Nativa ou exótica</b> segue a <a href="https://floradobrasil.jbrj.gov.br/" target="_blank" rel="noopener">Flora e Funga do Brasil</a>, do Jardim Botânico do Rio de Janeiro. Nativa é a que ocorre naturalmente em algum lugar do Brasil, não necessariamente aqui. Quando o cadastro não define a espécie, ou junta uma nativa e uma exótica no mesmo nome, ela fica sem origem.</li>
+        <li><b>Bairro</b> é o setor socioeconômico da prefeitura. São 37, e cada um reúne vários loteamentos vizinhos.</li>
+        <li><b>Os desenhos</b> mostram a altura em escala. A forma e as flores são ilustrativas.</li>
+      </ul>
+      <h2>Como as rotas são feitas</h2>
+      <ul>
+        <li><b>Ruas, praças e parques</b> são do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, um mapa feito por voluntários. Entram as ruas por onde se pode andar; rodovias, condomínios fechados e estacionamentos ficam de fora.</li>
+        <li><b>Árvores da rota</b> são as que estão a até 20 metros do caminho. O cálculo prefere as ruas com mais árvores do tipo que você pediu e evita avenidas e trechos repetidos.</li>
+        <li><b>Subidas</b> vêm das curvas de nível do estado, a cada 5 metros de altura, que a prefeitura publica no <a href="https://geo.sjc.sp.gov.br/" target="_blank" rel="noopener">GeoSanja</a>. Onde o terreno mudou depois delas, a altitude de satélite corrige. Em 36 marcos medidos em campo pela prefeitura, metade ficou a até 2,4 metros do valor certo e nove em cada dez a até 6 metros. Rampas curtas podem escapar, e variações menores que 3 metros não entram na soma.</li>
+        <li><b>Tempo</b> considera 5 km por hora andando e, correndo, a meta de pace que você escolher. As subidas somam: correndo, cada metro subido conta como 8 metros a mais.</li>
+      </ul>
+      <p>Para usar a rota no relógio ou no app de corrida, veja <a href="#/gpx">como usar o GPX</a>.</p>
+      <p class="nota">Curvas de nível: Instituto Geográfico e Cartográfico de São Paulo, escala 1:10.000, publicadas pela Prefeitura de São José dos Campos. Altitude de satélite: produzido com Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.</p>
+      <h2>Limites</h2>
+      <p>O cadastro não reúne todas as árvores da cidade, só as que já receberam um código. Para corrigir uma informação ou pedir um serviço, use o portal da prefeitura ou o telefone 156.</p>
+      <h2>O que muda com o tempo</h2>
+      <p>Fichas entram e saem do portal. Veja o <a href="#/historico">histórico do cadastro</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p>Dados: <a href="https://arvores.sjc.sp.gov.br/" target="_blank" rel="noopener">Cadastro de Árvores de São José dos Campos</a>. Projeto independente, sem vínculo com a prefeitura.</p>
+  <p><a href="#/sobre">Sobre os dados</a> <a href="#/historico">Histórico do cadastro</a></p>
+</footer>
+
+<noscript><p class="previa">Este site precisa de JavaScript para mostrar o mapa e as fichas.</p></noscript>
+<script id="maplibre" onerror="this.dataset.falhou=1" src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous" async></script>
+<script src="dados/arvores.js" defer></script>
+<script src="dados/lugares.js" defer></script>
+<script src="dados/rotas.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/ilustra.js" defer></script>
+<script src="js/busca.js" defer></script>
+<script src="js/fotos.js" defer></script>
+<script src="js/mapa.js" defer></script>
+<script src="js/caminhos.js" defer></script>
+<script src="js/rotas.js" defer></script>
+<script src="js/inicio.js" defer></script>
+<script src="js/cidade.js" defer></script>
+<script src="js/paginas.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
