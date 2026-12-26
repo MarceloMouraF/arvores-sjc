@@ -546,3 +546,13 @@ select{min-height:46px;width:100%;border:1.500px solid var(--borda);border-radiu
 .pins-lista i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--verde)}
 .r-pins{display:grid;gap:10px;justify-items:start}
 .pins-lista i.fruta{background:var(--fruta)}
+
+/* página do aplicativo */
+.texto .app-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.texto #app-instalar{margin-top:14px}
+#app-barra{display:block;width:100%;max-width:420px;height:12px;margin-top:16px;border:0;border-radius:6px;overflow:hidden;background:var(--claro);accent-color:var(--folha)}
+#app-barra::-webkit-progress-bar{background:var(--claro)}
+#app-barra::-webkit-progress-value{background:var(--folha);transition:width .2s}
+#app-barra::-moz-progress-bar{background:var(--folha)}
+#app-estado{min-height:1.500em;font-weight:600}
+.leve{padding-top:0}

@@ -1,6 +1,6 @@
 // Troca de páginas pelo endereço (#/mapa, #/especies, #/arvore/85000...).
 (function (S) {
-  const titulos = { inicio: 'Árvores de São José', mapa: 'Mapa', rotas: 'Rotas', gpx: 'Como usar o GPX', especies: 'Espécies', historico: 'Histórico do cadastro', sobre: 'Sobre os dados' };
+  const titulos = { inicio: 'Árvores de São José', mapa: 'Mapa', rotas: 'Rotas', gpx: 'Como usar o GPX', app: 'No celular', especies: 'Espécies', historico: 'Histórico do cadastro', sobre: 'Sobre os dados' };
   let anterior = null;
 
   function rota(ev) {

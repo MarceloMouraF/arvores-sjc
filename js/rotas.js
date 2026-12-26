@@ -482,11 +482,7 @@
   function baixarGpx(r) {
     const nome = E.nome || `Rota das árvores, ${num(r.km, 1)} km`;
     const t = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Árvores de São José" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(nome)}</name><type>running</type><trkseg>\n${r.linha.map(p => `<trkpt lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}"><ele>${p[2].toFixed(1)}</ele></trkpt>`).join('\n')}\n</trkseg></trk>\n</gpx>\n`;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([t], { type: 'application/gpx+xml' }));
-    a.download = `rota-arvores-sjc-${num(r.km, 1).replace(',', '_')}km.gpx`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 120000); // o iPhone pergunta antes de baixar e ainda precisa do arquivo
+    S.baixar(t, 'application/gpx+xml', `rota-arvores-sjc-${num(r.km, 1).replace(',', '_')}km.gpx`);
   }
   async function copiarLink(r) {
     const u = location.href.split('#')[0] + endereco(r);

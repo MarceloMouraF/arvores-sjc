@@ -17,6 +17,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Desenho de árvores da cidade em escala, com o nome do site.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/180.png">
+<meta name="apple-mobile-web-app-title" content="Árvores SJC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%237a5b43' d='M14 18h4l1 13h-6z'/%3E%3Cpath fill='%231d5b36' d='M16 1a8 8 0 0 1 7.500 5.200A7.500 7.500 0 0 1 23 21H9A7.500 7.500 0 0 1 8.500 6.200 8 8 0 0 1 16 1z'/%3E%3Cpath fill='%237cc06a' d='M13 4a5 5 0 0 1 5 5 5 5 0 0 1-8 6 4.500 4.500 0 0 1-1-7 5 5 0 0 1 4-4z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,6 +96,10 @@
         <a class="botao" href="#/rotas">Fazer uma rota</a>
       </div>
       <ul class="r-prontas" id="passeio-rotas"></ul>
+    </div>
+
+    <div class="faixa leve" data-app>
+      <div class="passeio-texto"><h2>Leve no celular</h2><p>O site também é um aplicativo. Instale, baixe o mapa da cidade e use na rua sem gastar internet.</p><a class="botao" href="#/app">Instalar no celular</a></div>
     </div>
 
     <div class="faixa pomar">
@@ -260,6 +267,32 @@
     </div>
   </section>
 
+  <section class="pagina" data-pagina="app" hidden>
+    <header class="capa"><h1>As árvores no celular</h1><p>Instale o site como aplicativo e baixe o mapa da cidade para usar sem internet.</p></header>
+    <div class="simples texto" id="app" data-caixas="[[-46.02,-23.31,-45.74,-23.08],[-45.985,-22.935,-45.925,-22.89]]" data-estilos="positron liberty">
+      <h2>1. Instale</h2>
+      <p id="app-ja" hidden>Você já está no aplicativo.</p>
+      <button type="button" class="botao" id="app-instalar" hidden>Instalar agora</button>
+      <div data-so="iphone"><h3>No iPhone</h3>
+        <ol><li>Abra este site no Safari.</li><li>Toque em Compartilhar, o quadrado com a seta para cima. Em versões novas, ele pode estar no menu de três pontos.</li><li>Escolha "Adicionar à Tela de Início" e confirme.</li></ol></div>
+      <div data-so="android"><h3>No Android</h3>
+        <ol><li>Abra este site no Chrome.</li><li>Toque no menu de três pontos.</li><li>Escolha "Adicionar à tela inicial" ou "Instalar app" e confirme.</li></ol></div>
+      <div data-so="computador"><h3>No computador</h3><p>No Chrome ou no Edge, clique no ícone de instalar, no fim da barra de endereço.</p></div>
+      <h2>2. Baixe o mapa</h2>
+      <p>O download guarda no aparelho as árvores, as ruas e o mapa de São José. São cerca de 8 MB, então prefira o Wi-Fi.</p>
+      <p class="nota" id="app-antes">Instale primeiro e baixe dentro do aplicativo. No iPhone, o que é baixado pelo Safari não vale para o aplicativo.</p>
+      <progress id="app-barra" max="1" hidden aria-label="Andamento"></progress>
+      <p id="app-estado" role="status"></p>
+      <div class="app-acoes"><button type="button" class="botao" id="app-baixar">Baixar o mapa</button><button type="button" class="botao limpar" id="app-apagar" hidden>Apagar do aparelho</button></div>
+      <h2>Sem internet, funciona</h2>
+      <ul><li>O mapa com todas as árvores, os filtros e a ficha de cada uma.</li><li>As rotas, com distância, subidas e meta de pace.</li><li>Mostrar as árvores perto de você, porque o GPS não depende de internet.</li><li>Baixar o GPX e exportar pins.</li></ul>
+      <h2>Precisa de internet</h2>
+      <ul><li>As fotos e os laudos das árvores, que ficam no portal da prefeitura.</li><li>Os botões que abrem o Google Maps e as páginas de outros sites.</li></ul>
+      <h2>Gravar a corrida</h2>
+      <p>O aplicativo mostra a rota, mas não grava o percurso com a tela apagada. Para isso, <a href="#/gpx">leve o GPX para o relógio ou para o app de corrida</a>.</p>
+    </div>
+  </section>
+
   <section class="pagina" data-pagina="gpx" hidden>
     <header class="capa"><h1>Como usar o GPX</h1><p>Leve a rota daqui para o relógio ou para o app de corrida.</p></header>
     <div class="simples texto">
@@ -370,7 +403,7 @@
 
 <footer class="rodape">
   <p>Dados: <a href="https://arvores.sjc.sp.gov.br/" target="_blank" rel="noopener">Cadastro de Árvores de São José dos Campos</a>. Projeto independente, sem vínculo com a prefeitura.</p>
-  <p><a href="#/sobre">Sobre os dados</a> <a href="#/historico">Histórico do cadastro</a></p>
+  <p><a href="#/sobre">Sobre os dados</a> <a href="#/historico">Histórico do cadastro</a> <a href="#/app" data-app>Instalar no celular</a></p>
 </footer>
 
 <noscript><p class="previa">Este site precisa de JavaScript para mostrar o mapa e as fichas.</p></noscript>
@@ -389,6 +422,7 @@
 <script src="js/inicio.js" defer></script>
 <script src="js/cidade.js" defer></script>
 <script src="js/paginas.js" defer></script>
+<script src="js/instalar.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>
