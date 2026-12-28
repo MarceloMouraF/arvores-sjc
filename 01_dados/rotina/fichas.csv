@@ -6459,7 +6459,6 @@ id;nome_popular;nome_cientifico;dap;altura;data_coleta;latitude;longitude;fotos;
 6857;Pata-de-vaca;Bauhinia variegata, Bauhinia forficata;46 cm;12 m;11/02/2025;-23,20209;-45,901828;[419489, 419490, 419491, 419492];"[[419493, ""Laudo Nº 231/2025""]]"
 6858;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;33 cm;8 m;20/11/2020;-23,202155;-45,901793;[27499, 27501, 27504, 27505];
 6859;Ipê-rosa;Tabebuia pentaphylla, Tabebuia rosea;48 cm;14 m;11/02/2025;-23,20218;-45,901962;[419503, 419504, 419505, 419506];"[[423896, ""Laudo Nº 233/2025""]]"
-6860;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;40 cm;7 m;20/11/2020;-23,202244;-45,901828;[27523, 27526, 27530, 27533];
 6861;Pata-de-vaca;Bauhinia variegata, Bauhinia forficata;29 cm;5 m;20/11/2020;-23,202206;-45,90192;[27534, 27535, 27536, 27537];
 6862;Ipê-rosa;Tabebuia pentaphylla, Tabebuia rosea;21 cm;4 m;20/11/2020;-23,203953;-45,903702;[27665, 27666, 27668, 27669];
 6863;Sabão-de-soldado, Saponária, Saponia, Saboneteira, Saboeira;Sapindus saponaria, Cupania saponaria;26 cm;4 m;20/11/2020;-23,204914;-45,904614;[27670, 27671, 27672, 27673];
@@ -26929,7 +26928,7 @@ id;nome_popular;nome_cientifico;dap;altura;data_coleta;latitude;longitude;fotos;
 30265;Manga, Mangueira;Mangifera indica;56 cm;9 m;28/11/2022;-23,206664;-45,901486;[156609, 156610, 156611, 156612];
 30266;Flamboyant, Flamboiã, Flamboiam, Acácia-rubra;Delonix regia;72 cm;11 m;07/05/2026;-23,206664;-45,901538;[500066, 500067, 500068, 500069];"[[500070, ""Laudo Nº 810/2026""]]"
 30267;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;58 cm;13 m;07/05/2026;-23,206603;-45,901642;[500071, 500072, 500073, 500074];"[[500075, ""Laudo Nº 811/2026""]]"
-30268;Pata-de-vaca;Bauhinia variegata, Bauhinia forficata;27 cm;9 m;28/11/2022;-23,206537;-45,901585;[156621, 156622, 156623, 156624];
+30268;Pata-de-vaca;Bauhinia variegata, Bauhinia forficata;27 cm;9 m;21/12/2026;-23,206537;-45,901585;[504194, 504195, 504196, 504197];"[[504198, ""Laudo Nº 1422/2026""]]"
 30269;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;51 cm;15 m;28/11/2022;-23,206609;-45,901642;[156625, 156626, 156627, 156628];
 30270;Murta, Falsa-murta, Murta-de-cheiro, Jasmim-laranjeira, Murta-dos-jardins;Murraya paniculata;7 cm;2 m;28/11/2022;-23,206633;-45,901707;[156629, 156630, 156631, 156632];
 30271;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;49 cm;18 m;28/11/2022;-23,206739;-45,901746;[156633, 156634, 156635, 156636];
@@ -26957,7 +26956,7 @@ id;nome_popular;nome_cientifico;dap;altura;data_coleta;latitude;longitude;fotos;
 30293;Figueira;Ficus sp.;29 cm;12 m;28/11/2022;-23,207034;-45,901978;[156725, 156726, 156727, 156728];
 30294;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;23 cm;11 m;28/11/2022;-23,206965;-45,901807;[156729, 156730, 156731, 156732];
 30295;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;51 cm;16 m;28/11/2022;-23,20717;-45,901821;[156733, 156734, 156735, 156736];
-30296;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;38 cm;12 m;30/11/2022;-23,207147;-45,902023;[157216, 157214, 157213, 157215];
+30296;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;38 cm;12 m;21/12/2026;-23,207147;-45,902023;[504234, 504235, 504236, 504237, 504238];"[[504239, ""Laudo Nº 1430/2026""]]"
 30297;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;41 cm;11 m;30/11/2022;-23,207181;-45,901868;[157081, 157083, 157085, 157086];
 30298;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;52 cm;13 m;30/11/2022;-23,20721;-45,90185;[157089, 157090, 157091, 157088];
 30299;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;39 cm;13 m;30/11/2022;-23,207279;-45,901828;[157104, 157102, 157101, 157103];
@@ -84479,6 +84478,11 @@ id;nome_popular;nome_cientifico;dap;altura;data_coleta;latitude;longitude;fotos;
 93221;Ligustro, Alfeneiro-da-china;Ligustrum lucidum, Visiania paniculata, Ligustrum japonicum;55 cm;18 m;07/12/2026;-23,187666;-45,871746;[503788, 503790, 503791, 503792, 503793];"[[503799, ""Laudo Nº 1362/2026""]]"
 93222;Goiaba, Goiabeira;Psidium guajava;25 cm;6 m;15/12/2026;-23,199517;-45,890507;[504016, 504017, 504018, 504019];"[[504024, ""Laudo Nº 1394/2026""]]"
 93223;Goiaba, Goiabeira;Psidium guajava;25 cm;8 m;15/12/2026;-23,199518;-45,890507;[504025, 504026, 504027, 504028];"[[504033, ""Laudo Nº 1395/2026""]]"
+93224;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;49 cm;14 m;21/12/2026;-23,208091;-45,895861;[504189, 504190, 504191, 504192];"[[504193, ""Laudo Nº 1421/2026""]]"
+93225;Magnólia-amarela;Michelia champaca, Magnolia champaca;55 cm;11 m;21/12/2026;-23,205859;-45,902545;[504240, 504241, 504242, 504243];"[[504248, ""Laudo Nº 1431/2026""]]"
+93226;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;56 cm;11 m;21/12/2026;-23,202244;-45,901828;[504254, 504255, 504256, 504257, 504258];"[[504259, ""Laudo Nº 1433/2026""]]"
+93227;Sabão-de-soldado, Saponária, Saponia, Saboneteira, Saboeira;Sapindus saponaria, Cupania saponaria;30 cm;9 m;21/12/2026;-23,202375;-45,90154;[504249, 504250, 504251, 504252];"[[504253, ""Laudo Nº 1432/2026""]]"
+93228;Sibipiruna;Cenostigma pluviosum, Poincianella pluviosa;71 cm;14 m;21/12/2026;-23,202539;-45,901033;[504260, 504261, 504262, 504263];"[[504264, ""Laudo Nº 1434/2026""]]"
 93300;Ipê-branco;Handroanthus roseoalba, Tabebuia roseoalba;22 cm;3,5 m;16/10/2025;-23,16783;-45,815396;[491769, 491770, 491771, 491772];
 93301;Ipê-rosa;Tabebuia pentaphylla, Tabebuia rosea;49 cm;9 m;16/10/2025;-23,167688;-45,815389;[491773, 491774, 491775, 491776];
 93302;Ipê-rosa;Tabebuia pentaphylla, Tabebuia rosea;36 cm;8 m;16/10/2025;-23,167621;-45,815289;[491777, 491779, 491780, 491781];
